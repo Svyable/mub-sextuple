@@ -11,6 +11,8 @@ jobs:
         run: |
           python3 check_rota.py
           python3 -O check_rota.py
+          python3 check_triple.py
+          python3 -O check_triple.py
       - name: lean core
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
