@@ -33,7 +33,9 @@ What is checked
    (9 - 4 = 5 = 0, double root).
 """
 import itertools
+import math
 from collections import Counter, defaultdict
+from fractions import Fraction
 
 
 def check(cond, msg):
@@ -109,6 +111,56 @@ def check_expansion():
     check(got_bad != expect3, "perturbed coefficient not detected")
     print("expansion: F(Y,Z,W,I,I)=3[sum trY tr(ZW)+cyclic], "
           "F(Y,Z,I,I,I)=trY trZ-tr(YZ) (mod 5); falsifier detected")
+
+
+def check_coefficients_from_table():
+    """Re-derive COEFF from t_P by Mobius inversion on the partition lattice.
+
+    For diagonal marks d_i = e_{a_i}, F = t_{pattern(a)} and a trace
+    monomial over blocks Q evaluates to prod_B (|B|-1)! if every block is
+    contained in an equality class of a, else 0.  Solving the 7x7 system
+    must return COEFF exactly (rationals)."""
+    table = {(5,): 276480, (4, 1): 55296, (3, 2): 36864, (3, 1, 1): 32256,
+             (2, 2, 1): 24576, (2, 1, 1, 1): 23040, (1, 1, 1, 1, 1): 16896}
+    reps = {(5,): [frozenset(range(5))],
+            (4, 1): [frozenset(range(4)), frozenset([4])],
+            (3, 2): [frozenset(range(3)), frozenset([3, 4])],
+            (3, 1, 1): [frozenset(range(3)), frozenset([3]), frozenset([4])],
+            (2, 2, 1): [frozenset([0, 1]), frozenset([2, 3]), frozenset([4])],
+            (2, 1, 1, 1): [frozenset([0, 1]), frozenset([2]), frozenset([3]),
+                           frozenset([4])],
+            (1, 1, 1, 1, 1): [frozenset([i]) for i in range(5)]}
+    allparts = [[frozenset(b) for b in p] for p in partitions(range(5))]
+
+    def typ(part):
+        return tuple(sorted((len(b) for b in part), reverse=True))
+
+    types = list(table.keys())
+    rows = []
+    for ty in types:
+        P = reps[ty]
+        row = [Fraction(0)] * len(types)
+        for Q in allparts:
+            if all(any(b <= pb for pb in P) for b in Q):
+                w = 1
+                for b in Q:
+                    w *= math.factorial(len(b) - 1)
+                row[types.index(typ(Q))] += w
+        rows.append(row + [Fraction(table[ty])])
+    n = len(types)
+    for c in range(n):
+        piv = next(r for r in range(c, n) if rows[r][c] != 0)
+        rows[c], rows[piv] = rows[piv], rows[c]
+        d = rows[c][c]
+        rows[c] = [x / d for x in rows[c]]
+        for r in range(n):
+            if r != c and rows[r][c] != 0:
+                f = rows[r][c]
+                rows[r] = [x - f * y for x, y in zip(rows[r], rows[c])]
+    solved = {types[i]: rows[i][-1] for i in range(n)}
+    check(solved == {k: Fraction(v) for k, v in COEFF.items()},
+          f"Mobius coefficients {solved}")
+    print("coefficients: Mobius inversion of t_P table returns COEFF exactly")
 
 
 def check_table():
@@ -333,6 +385,7 @@ def check_discriminant():
 
 def main():
     check_expansion()
+    check_coefficients_from_table()
     check_table()
     bases = check_triple()
     check_rank_one(bases)
