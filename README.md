@@ -134,3 +134,18 @@ irrelevant to decomposition: three marks decide any triple inside one.
 ## Prior art / credit
 Rota; Onn; Ercan arXiv:2612.11136 (CLAIM, screened, not relied on).
 No priority claim.
+
+
+## Characteristic three, rank six: six-mark lane (Dec 15, 2026)
+
+**Verdict: EXACT WALL.**  See [CHAR3.md](CHAR3.md).  The six-mark value
+`E(a)` is pinned exactly, the coefficient table is completed (only
+double-transposition and four-cycle coefficients survive mod 3), and
+`E(a) = -sum_{|S|=4} det M_S(a) = tr(T_a^4) + (tr(T_a^2))^2` is proved
+in writing, with marginal vanishing, the four-operator reduction `F`,
+and the last-projection form `H(S)`.  Identical/flag-adapted bases are
+not falsifiers (`E=2` on pattern `0,0,1,1,2,3`, Lean-certified).
+Remaining wall: prove some label has `E(a) != 0` for arbitrary bases
+in characteristic three, or exhibit bases with `E(a)=0` for all labels.
+Lean core `Char3SixMark.lean` (core-only, axioms subset of `{propext}`)
+and checker `check_char3.py` are in CI.  No priority claim.

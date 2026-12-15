@@ -13,9 +13,12 @@ jobs:
           python3 -O check_rota.py
           python3 check_triple.py
           python3 -O check_triple.py
+          python3 check_char3.py
+          python3 -O check_char3.py
       - name: lean core
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
           export PATH="$HOME/.elan/bin:$PATH"
           lean -DwarningAsError=true MubSextupleCore.lean
-          ! grep -nE 'sorry|admit|native_decide' MubSextupleCore.lean
+          lean -DwarningAsError=true Char3SixMark.lean
+          ! grep -nE 'sorry|admit|native_decide' MubSextupleCore.lean Char3SixMark.lean
